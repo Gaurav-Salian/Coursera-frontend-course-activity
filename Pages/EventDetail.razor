@@ -1,0 +1,32 @@
+@page "/event/{Id:int}"
+@using EventEase.Models
+@using EventEase.Services
+@using EventEase.Components
+@inject EventService EventService
+@inject NavigationManager Nav
+
+<PageTitle>@Event?.Name</PageTitle>
+
+@if (Event == null)
+{
+    <p><em>Event not found.</em></p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h2>@Event.Name</h2>
+            <p><strong>Date:</strong> @Event.Date.ToString("MMMM dd, yyyy")</p>
+            <p><strong>Location:</strong> @Event.Location</p>
+            <AttendanceTracker EventId="@Event.Id" />
+            <hr />
+            <a href="@($"/register/{Event.Id}")" class="btn btn-success">Register Now</a>
+            <a href="/" class="btn btn-link">Back to Events</a>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    public Event? Event => Index.MockEvents.FirstOrDefault(e => e.Id == Id);
+}

@@ -1,0 +1,57 @@
+@page "/"
+@using EventEase.Models
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using EventEase.Components
+
+<PageTitle>EventEase – All Events</PageTitle>
+
+<h1 class="mb-4">Upcoming Events</h1>
+
+@if (Events == null)
+{
+    <p><em>Loading events...</em></p>
+}
+else if (!Events.Any())
+{
+    <p>No events found.</p>
+}
+else
+{
+    <Virtualize Items="Events" Context="ev" OverscanCount="3">
+        <ItemContent>
+            <div class="col mb-4">
+                <EventCard Event="ev" />
+            </div>
+        </ItemContent>
+        <Placeholder>
+            <div class="col mb-4">
+                <div class="card h-100 placeholder-glow">
+                    <div class="card-body">
+                        <div class="placeholder col-8"></div>
+                        <div class="placeholder col-5 mt-2"></div>
+                        <div class="placeholder col-7 mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </Placeholder>
+    </Virtualize>
+}
+
+@code {
+    private List<Event>? Events;
+
+    protected override void OnInitialized()
+    {
+        Events = MockEvents;
+    }
+
+    public static List<Event> MockEvents => Enumerable.Range(1, 1000).Select(i => new Event
+    {
+        Id = i,
+        Name = i <= 6
+            ? (i == 1 ? "Annual Gala" : i == 2 ? "Tech Summit 2026" : i == 3 ? "Summer Picnic" : i == 4 ? "Product Launch" : i == 5 ? "Charity Run" : "Holiday Party")
+            : $"Event #{i}",
+        Date = DateTime.Today.AddDays(i % 365),
+        Location = i % 3 == 0 ? "New York" : i % 2 == 0 ? "San Francisco" : "Chicago"
+    }).ToList();
+}

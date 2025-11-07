@@ -1,0 +1,72 @@
+@page "/register/{EventId:int}"
+@using EventEase.Models
+@using EventEase.Services
+@inject EventService EventService
+@inject NavigationManager Nav
+
+<PageTitle>Register for Event</PageTitle>
+
+<h3>Register for @Event?.Name</h3>
+
+@if (Event == null)
+{
+    <p><em>Event not found.</em></p>
+}
+else
+{
+    <EditForm Model="@registration" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <InputText @bind-Value="registration.Name" class="form-control" />
+            <ValidationMessage For="@(() => registration.Name)" class="text-danger" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText @bind-Value="registration.Email" class="form-control" />
+            <ValidationMessage For="@(() => registration.Email)" class="text-danger" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Phone (optional)</label>
+            <InputText @bind-Value="registration.Phone" class="form-control" />
+            <ValidationMessage For="@(() => registration.Phone)" class="text-danger" />
+        </div>
+
+        <button type="submit" class="btn btn-success">Register</button>
+        <a href="/" class="btn btn-secondary ms-2">Cancel</a>
+    </EditForm>
+
+    @if (success)
+    {
+        <div class="alert alert-success mt-3">
+            Successfully registered! <strong>@registration.Name</strong> for <em>@Event.Name</em>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int EventId { get; set; }
+    private Event? Event => Index.MockEvents.FirstOrDefault(e => e.Id == EventId);
+    private Registration registration = new();
+    private bool success = false;
+
+    protected override void OnInitialized()
+    {
+        if (Event != null)
+        {
+            registration.EventId = Event.Id;
+            registration.EventName = Event.Name;
+        }
+    }
+
+    private void HandleSubmit()
+    {
+        EventService.Register(registration);
+        success = true;
+        registration = new() { EventId = EventId, EventName = registration.EventName };
+    }
+}
